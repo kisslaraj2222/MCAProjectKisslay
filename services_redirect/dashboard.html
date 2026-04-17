@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinkHub // Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #6366f1; /* Indigo */
+      --primary-hover: #4f46e5;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .nav-links { display: flex; gap: 1rem; height: 100%; }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 0 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1000px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+    }
+    .section { display: none; animation: slideUp 0.4s ease-out; }
+    .section.active { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header { margin-bottom: 2rem; }
+    .page-header h2 { font-size: 1.875rem; font-weight: 700; color: var(--text-main); }
+    .page-header p { color: var(--text-muted); margin-top: 0.25rem; }
+
+    /* ── Cards & Forms ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .field-group { margin-bottom: 1.5rem; }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+    input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      ring: 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* ── Analytics Result Styles ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-card .label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .stat-card .value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+
+    .chart-box {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    .history-table th {
+      text-align: left;
+      padding: 1rem;
+      background: #f1f5f9;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .history-table td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-browser { background: #dbeafe; color: #1e40af; }
+    .badge-api { background: #fef3c7; color: #92400e; }
+
+    /* Keep logic related CSS */
+    .spinner { width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">LinkHub</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="switchTab(1)" id="tab1">Shortener</button>
+    <button class="nav-btn" onclick="switchTab(2)" id="tab2">Analytics</button>
+  </div>
+</nav>
+
+<main>
+  <div class="section active" id="section1">
+    <div class="page-header">
+      <h2>Create Short Link</h2>
+      <p>Enter your long URL to generate a trackable link.</p>
+    </div>
+    <div class="card">
+      <div class="field-group">
+        <label>Destination URL</label>
+        <input type="url" id="urlInput" placeholder="https://example.com/long-page-address">
+        <div id="validationMsg" style="font-size: 0.75rem; margin-top: 0.5rem;"></div>
+      </div>
+      <button class="btn-primary" id="submitBtn" onclick="handleSubmit()">Generate Link</button>
+
+      <div id="responseBox" style="display:none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+        <div class="field-group">
+          <label>Your New URL</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="resRedirUrl" readonly style="background: #f1f5f9;">
+            <button class="btn-primary" onclick="copyValue('resRedirUrl', this)">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="section2">
+    <div class="page-header">
+      <h2>Link Analytics</h2>
+      <p>Track performance and visitor details for your links.</p>
+    </div>
+    <div class="card" style="margin-bottom: 2rem;">
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+        <div style="flex: 1;">
+          <label>Enter Short ID</label>
+          <input type="text" id="searchInput" placeholder="e.g. BFGfUYIfZ">
+        </div>
+        <button class="btn-primary" id="searchBtn" onclick="handleSearch()">View Stats</button>
+      </div>
+    </div>
+
+    <div id="resultPanel"></div>
+  </div>
+</main>
+
+<script>
+  /* Logic remains largely the same to ensure functionality, with updated UI rendering */
+  const BASE = 'https://redirect-720512526894.europe-west1.run.app/';
+  const CREATION_ENDPOINT = BASE + 'create';
+  const STATS_ENDPOINT    = BASE + 'stats';
+  let clicksChart = null;
+
+  function switchTab(n) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section' + n).classList.add('active');
+    document.getElementById('tab' + n).classList.add('active');
+  }
+
+  // Simplified formatting helpers
+  const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const isURL = (s) => { try { return new URL(s).protocol.startsWith('http'); } catch { return false; } };
+
+  async function handleSubmit() {
+    const val = document.getElementById('urlInput').value.trim();
+    const btn = document.getElementById('submitBtn');
+    if(!isURL(val)) return alert("Please enter a valid URL");
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Creating...';
+
+    try {
+      const res = await fetch(CREATION_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ long_url: val })
+      });
+      const data = await res.json();
+      if(data.short_id) {
+        document.getElementById('resRedirUrl').value = BASE + data.short_id;
+        document.getElementById('responseBox').style.display = 'block';
+      }
+    } catch (e) { alert("Error: " + e.message); }
+    finally { btn.disabled = false; btn.innerHTML = 'Generate Link'; }
+  }
+
+  async function handleSearch() {
+    const id = document.getElementById('searchInput').value.trim();
+    const panel = document.getElementById('resultPanel');
+    if(!id) return;
+
+    try {
+      const res = await fetch(`${STATS_ENDPOINT}?short_id=${id}`);
+      if(!res.ok) throw new Error("Link not found");
+      const data = await res.json();
+      renderStats(data, panel);
+    } catch (e) {
+      panel.innerHTML = `<div class="card" style="color:red">Error: ${e.message}</div>`;
+    }
+  }
+
+  function renderStats(data, panel) {
+  const history = data.click_history || [];
+  
+  // 1. Prepare Chart Data
+  const perDay = {};
+  history.forEach(c => {
+    const day = new Date(c.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    perDay[day] = (perDay[day] || 0) + 1;
+  });
+  const labels = Object.keys(perDay);
+  const values = Object.values(perDay);
+
+  // 2. Render HTML Structure
+  panel.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Total Clicks</div><div class="value">${data.total_clicks || 0}</div></div>
+      <div class="stat-card"><div class="label">Destination</div><div class="value" style="font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 10px;">${esc(data.long_url)}</div></div>
+    </div>
+    
+    <div class="chart-box">
+      <label class="label" style="display:block; margin-bottom:1rem; font-size:0.75rem; color:var(--text-muted); font-weight:700;">CLICK ACTIVITY</label>
+      <div style="height: 250px; position: relative;">
+        <canvas id="clickChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 2rem;">
+      <label>Recent Activity</label>
+      <table class="history-table">
+        <thead><tr><th>Date</th><th>IP Address</th><th>Agent</th></tr></thead>
+        <tbody>
+          ${history.length > 0 ? history.map(c => `
+            <tr>
+              <td>${new Date(c.timestamp).toLocaleString()}</td>
+              <td>${esc(c.ip)}</td>
+              <td><span class="badge badge-browser">${esc(c.userAgent)}</span></td>
+            </tr>
+          `).join('') : '<tr><td colspan="3" style="text-align:center;">No data available</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // 3. Initialize Chart (Crucial: Must happen AFTER innerHTML is set)
+  const ctx = document.getElementById('clickChart');
+  if (ctx && labels.length > 0) {
+    if (clicksChart) clicksChart.destroy(); // Prevent memory leaks/glitches
+    
+    clicksChart = new Chart(ctx, {
+      type: 'line', // Line charts often look more "SaaS-like"
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Clicks',
+          data: values,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+}
+
+  function copyValue(id, btn) {
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.value);
+    const old = btn.innerText;
+    btn.innerText = "Copied!";
+    setTimeout(() => btn.innerText = old, 2000);
+  }
+</script>
+</body>
+</html>
