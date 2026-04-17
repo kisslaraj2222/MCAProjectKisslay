@@ -10,7 +10,7 @@ use GuzzleHttp\HandlerStack;
 
 FunctionsFramework::http('start', 'redirectService');
 
-define('PROJECT_ID', 'marine-shell-262707');
+define('PROJECT_ID', getenv('GOOGLE_CLOUD_PROJECT'));
 define('FIRESTORE_BASE', 'https://firestore.googleapis.com/v1/projects/' . PROJECT_ID . '/databases/(default)/documents');
 
 function getHttpClient(): Client
