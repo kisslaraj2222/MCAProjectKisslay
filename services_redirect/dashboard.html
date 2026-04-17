@@ -240,7 +240,7 @@
 
 <script>
   /* Logic remains largely the same to ensure functionality, with updated UI rendering */
-  const BASE = 'https://redirect-720512526894.europe-west1.run.app/';
+  const BASE = window.location.origin + '/';
   const CREATION_ENDPOINT = BASE + 'create';
   const STATS_ENDPOINT    = BASE + 'stats';
   let clicksChart = null;
